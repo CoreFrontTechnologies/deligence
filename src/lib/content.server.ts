@@ -6,6 +6,12 @@ import type { SiteContent } from "./content";
 
 const emptyContent = (): SiteContent => ({ gallery: [], news: [], events: [], testimonials: [] });
 
+// Gallery/news image URLs stored in the database may be Lovable-internal
+// relative paths (/__l5e/assets-v1/...) that only resolve on Lovable hosting.
+// Prefix those with the Lovable app domain so they load on Vercel too.
+const assetUrl = (url: string) =>
+  url.startsWith("/__l5e/") ? `https://dakwa-eagles-learning-haven.lovable.app${url}` : url;
+
 function publicClient() {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -56,7 +62,7 @@ export async function fetchSiteContent(): Promise<SiteContent> {
     return {
       gallery: (gallery.data ?? []).map((p) => ({
         id: p.id,
-        src: p.image_url,
+        src: assetUrl(p.image_url),
         alt: p.alt,
         width: p.width,
         height: p.height,
@@ -75,7 +81,7 @@ export async function fetchSiteContent(): Promise<SiteContent> {
           .split(/\n\s*\n/)
           .map((s) => s.trim())
           .filter(Boolean),
-        image: n.image_url ? { src: n.image_url, alt: n.image_alt } : null,
+        image: n.image_url ? { src: assetUrl(n.image_url), alt: n.image_alt } : null,
         storagePath: n.storage_path,
       })),
       events: (events.data ?? []).map((e) => ({ id: e.id, title: e.title, when: e.when_text, description: e.description })),
