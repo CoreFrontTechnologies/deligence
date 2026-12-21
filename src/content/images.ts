@@ -10,55 +10,57 @@ import climbingBoy from "@/assets/climbing-frame-boy.jpg.asset.json";
 import climbingFriends from "@/assets/climbing-frame-friends.jpg.asset.json";
 import crest from "@/assets/school-crest.png.asset.json";
 
+const assetUrl = (url: string) => url.startsWith("http") ? url : `https://dakwa-eagles-learning-haven.lovable.app${url}`;
+
 export type Photo = { src: string; alt: string; width: number; height: number };
 
-export const crestUrl = crest.url;
+export const crestUrl = assetUrl(crest.url);
 
 export const photos = {
   primaryGroup: {
-    src: primaryGroup.url,
+    src: assetUrl(primaryGroup.url),
     alt: "Primary pupils of Diligence Eagles International Academy standing together in school uniform",
     width: 1050,
     height: 750,
   },
   nurseryGroup: {
-    src: nurseryGroup.url,
+    src: assetUrl(nurseryGroup.url),
     alt: "Younger pupils of Diligence Eagles International Academy in blue school uniform",
     width: 1050,
     height: 750,
   },
   secondaryStudents: {
-    src: secondaryStudents.url,
+    src: assetUrl(secondaryStudents.url),
     alt: "Secondary students of Diligence Eagles International Academy in red check uniform",
     width: 1050,
     height: 750,
   },
   schoolCommunity: {
-    src: schoolCommunity.url,
+    src: assetUrl(schoolCommunity.url),
     alt: "Students and staff of Diligence Eagles International Academy gathered outside a classroom",
     width: 1050,
     height: 750,
   },
   excursionHorse: {
-    src: excursionHorse.url,
+    src: assetUrl(excursionHorse.url),
     alt: "Pupils gently stroking a horse during a school excursion",
     width: 780,
     height: 1040,
   },
   excursionPlayground: {
-    src: excursionPlayground.url,
+    src: assetUrl(excursionPlayground.url),
     alt: "Pupils climbing a large rope play structure at a park during an excursion",
     width: 720,
     height: 1280,
   },
   climbingBoy: {
-    src: climbingBoy.url,
+    src: assetUrl(climbingBoy.url),
     alt: "A smiling pupil climbing a rope frame with classmates behind him",
     width: 780,
     height: 1040,
   },
   climbingFriends: {
-    src: climbingFriends.url,
+    src: assetUrl(climbingFriends.url),
     alt: "Two pupils sitting together on a rope climbing frame",
     width: 780,
     height: 1040,
