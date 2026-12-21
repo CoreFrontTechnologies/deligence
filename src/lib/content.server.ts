@@ -4,10 +4,15 @@ import type { Database } from "@/integrations/supabase/types";
 
 import type { SiteContent } from "./content";
 
+const emptyContent = (): SiteContent => ({ gallery: [], news: [], events: [], testimonials: [] });
+
 function publicClient() {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) throw new Error("Backend is not configured");
+  if (!url || !key) {
+    console.error("Backend is not configured");
+    return null;
+  }
   return createClient<Database>(url, key, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: {
@@ -24,54 +29,60 @@ function publicClient() {
 
 export async function fetchSiteContent(): Promise<SiteContent> {
   const db = publicClient();
-  const [gallery, news, events, testimonials] = await Promise.all([
-    db
-      .from("gallery_photos")
-      .select("id, image_url, storage_path, alt, caption, category, width, height")
-      .order("created_at", { ascending: false })
-      .order("sort_order")
-      .order("id")
-      .limit(500),
-    db
-      .from("news_posts")
-      .select("id, slug, title, category, published_on, excerpt, body, image_url, image_alt, storage_path")
-      .order("published_on", { ascending: false })
-      .order("created_at", { ascending: false })
-      .order("id")
-      .limit(200),
-    db.from("school_events").select("id, title, when_text, description").order("sort_order").order("created_at").order("id").limit(100),
-    db.from("testimonials").select("id, quote, author, focus").order("sort_order").order("created_at").order("id").limit(100),
-  ]);
-  for (const r of [gallery, news, events, testimonials]) {
-    if (r.error) console.error("site content read failed", r.error.message);
+  if (!db) return emptyContent();
+  try {
+    const [gallery, news, events, testimonials] = await Promise.all([
+      db
+        .from("gallery_photos")
+        .select("id, image_url, storage_path, alt, caption, category, width, height")
+        .order("created_at", { ascending: false })
+        .order("sort_order")
+        .order("id")
+        .limit(500),
+      db
+        .from("news_posts")
+        .select("id, slug, title, category, published_on, excerpt, body, image_url, image_alt, storage_path")
+        .order("published_on", { ascending: false })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(200),
+      db.from("school_events").select("id, title, when_text, description").order("sort_order").order("created_at").order("id").limit(100),
+      db.from("testimonials").select("id, quote, author, focus").order("sort_order").order("created_at").order("id").limit(100),
+    ]);
+    for (const r of [gallery, news, events, testimonials]) {
+      if (r.error) console.error("site content read failed", r.error.message);
+    }
+  
+    return {
+      gallery: (gallery.data ?? []).map((p) => ({
+        id: p.id,
+        src: p.image_url,
+        alt: p.alt,
+        width: p.width,
+        height: p.height,
+        caption: p.caption,
+        category: p.category,
+        storagePath: p.storage_path,
+      })),
+      news: (news.data ?? []).map((n) => ({
+        id: n.id,
+        slug: n.slug,
+        title: n.title,
+        category: n.category,
+        date: n.published_on,
+        excerpt: n.excerpt,
+        body: n.body
+          .split(/\n\s*\n/)
+          .map((s) => s.trim())
+          .filter(Boolean),
+        image: n.image_url ? { src: n.image_url, alt: n.image_alt } : null,
+        storagePath: n.storage_path,
+      })),
+      events: (events.data ?? []).map((e) => ({ id: e.id, title: e.title, when: e.when_text, description: e.description })),
+      testimonials: (testimonials.data ?? []).map((t) => ({ id: t.id, quote: t.quote, author: t.author, focus: t.focus })),
+    };
+  } catch (error) {
+    console.error(error);
+    return emptyContent();
   }
-
-  return {
-    gallery: (gallery.data ?? []).map((p) => ({
-      id: p.id,
-      src: p.image_url,
-      alt: p.alt,
-      width: p.width,
-      height: p.height,
-      caption: p.caption,
-      category: p.category,
-      storagePath: p.storage_path,
-    })),
-    news: (news.data ?? []).map((n) => ({
-      id: n.id,
-      slug: n.slug,
-      title: n.title,
-      category: n.category,
-      date: n.published_on,
-      excerpt: n.excerpt,
-      body: n.body
-        .split(/\n\s*\n/)
-        .map((s) => s.trim())
-        .filter(Boolean),
-      image: n.image_url ? { src: n.image_url, alt: n.image_alt } : null,
-      storagePath: n.storage_path,
-    })),
-    events: (events.data ?? []).map((e) => ({ id: e.id, title: e.title, when: e.when_text, description: e.description })),
-    testimonials: (testimonials.data ?? []).map((t) => ({ id: t.id, quote: t.quote, author: t.author, focus: t.focus })),
-  };
 }
