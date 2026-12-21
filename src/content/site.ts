@@ -35,7 +35,7 @@ export const school = {
   phoneDisplay: "+234 703 897 8517",
   phoneHref: "tel:+2347038978517",
   whatsappUrl: "https://wa.me/2347038978517",
-  email: "diligenceeagles01@gmail.com",
+  email: "diligenceeaglesinternational01@gmail.com",
   /** The only address allowed to create the admin account; the database grants the role. */
   adminEmail: "chrisarikwu@gmail.com",
   addressLines: ["Behind Assemblies of God Church,", "Ali Ashana, Dakwa,", "Abuja, Nigeria"],
